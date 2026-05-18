@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Fatiha Enzo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #ff2bd6;
+    --accent-bright: #ff6ae8;
+    --accent-rgb: 255, 43, 214;
+    --accent-glow: 0 0 10px rgba(255, 43, 214, 0.9), 0 0 24px rgba(255, 43, 214, 0.5), 0 0 48px rgba(255, 43, 214, 0.25);
+    --white: #fff0fa;
+    --dim: rgba(255, 220, 245, 0.5);
+    --dim2: rgba(255, 43, 214, 0.2);
+    --dark: #080008;
+    --panel-right: 5vw;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    width:100%; height:100%;
+    overflow:hidden;
+    background: var(--dark);
+    font-family: 'Syne', sans-serif;
+  }
+
+  body::after {
+    content:'';
+    position:fixed; inset:0; z-index:1000;
+    pointer-events:none;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+    );
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:999;
+    pointer-events:none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='1'/%3E%3C/svg%3E");
+    opacity:0.055;
+  }
+
+  #vid {
+    position:fixed; inset:0; z-index:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter: brightness(0.35) saturate(1.1) hue-rotate(-15deg);
+    pointer-events:none;
+  }
+
+  .vid-overlay {
+    position:fixed; inset:0; z-index:1;
+    pointer-events:none;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, transparent 50%, rgba(255, 0, 128, 0.06) 100%);
+  }
+
+  .corner {
+    position:absolute; z-index:5;
+    width:22px; height:22px;
+    pointer-events:none; opacity:0;
+    transition: opacity 0.6s ease;
+  }
+  .corner.show { opacity:1; }
+  .corner::before, .corner::after { content:''; position:absolute; background:var(--accent); }
+  .corner::before { width:100%; height:1px; top:0; left:0; }
+  .corner::after  { width:1px; height:100%; top:0; left:0; }
+  .tl { top:24px; left:24px; }
+  .tr { top:24px; right:24px; transform:scaleX(-1); }
+  .bl { bottom:24px; left:24px; transform:scaleY(-1); }
+  .br { bottom:24px; right:24px; transform:scale(-1); }
+
+  #tag {
+    position:absolute; top:28px; left:50%; transform:translateX(-50%);
+    z-index:10;
+    font-family:'DM Mono', monospace;
+    font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--dim); opacity:0;
+    transition: opacity 0.8s ease;
+  }
+  #tag.show { opacity:1; }
+
+  #title {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center; z-index:10; opacity:0;
+    transition: opacity 0.9s ease;
+  }
+  #title.show { opacity:1; }
+  #title.gone { opacity:0; pointer-events:none; }
+
+  #title h1 {
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight:800; letter-spacing:-0.02em; line-height:0.95;
+    color: var(--white); position:relative;
+  }
+  #title h1::after {
+    content:''; position:absolute;
+    bottom:-6px; left:0; right:0; height:2px;
+    background: var(--accent);
+    transform:scaleX(0); transform-origin:left;
+    transition: transform 0.7s cubic-bezier(0.77,0,0.175,1) 0.2s;
+  }
+  #title.show h1::after { transform:scaleX(1); box-shadow: var(--accent-glow); }
+  #title.show h1 { text-shadow: 0 0 24px rgba(var(--accent-rgb), 0.55); }
+
+  #title .handle {
+    display:inline-block; margin-top:0.7rem;
+    font-family:'DM Mono', monospace;
+    font-size:clamp(0.75rem, 1.8vw, 0.95rem);
+    font-weight:300; letter-spacing:0.22em;
+    color:var(--dim); text-transform:uppercase;
+  }
+
+  #divider {
+    position:absolute; top:50%; left:8%; right:8%;
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.45), transparent);
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35);
+    transform:scaleX(0); transform-origin:left; z-index:2;
+    transition: transform 1.1s cubic-bezier(0.77,0,0.175,1);
+  }
+  #divider.show { transform:scaleX(1); }
+
+  #panel {
+    position: fixed;
+    top: 50%;
+    right: var(--panel-right);
+    left: auto;
+    z-index: 15;
+    width: min(460px, calc(94vw - var(--panel-right)));
+    transform: translateY(80vh);
+    transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  #panel.show {
+    transform: translateY(-50%);
+  }
+
+  #finalLogo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: scale(0);
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s,
+                opacity 0.5s ease 0.1s;
+  }
+  #finalLogo.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  #finalLogo img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 50%;
+    border: 2px solid rgba(var(--accent-rgb), 0.55);
+    box-shadow: var(--accent-glow);
+    display: block;
+  }
+
+  #box {
+    width: 100%;
+    background: rgba(10, 10, 10, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 16px;
+    padding: 2.4rem;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(var(--accent-rgb), 0.12);
+  }
+
+  .box-meta {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1.2rem;
+  }
+  .box-meta .label {
+    font-family:'DM Mono', monospace;
+    font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--accent-bright);
+    text-shadow: var(--accent-glow);
+  }
+  .box-meta .dot-row { display:flex; gap:5px; }
+  .box-meta .dot-row span { width:6px; height:6px; border-radius:50%; background:var(--dim2); }
+  .box-meta .dot-row span:first-child { background:var(--accent); }
+
+  #box h2 {
+    font-size:clamp(1.6rem, 4vw, 2.2rem); font-weight:800;
+    letter-spacing:-0.01em; color:var(--white); margin-bottom:0.3rem;
+  }
+  #box .sub {
+    font-family:'DM Mono', monospace; font-size:0.75rem;
+    letter-spacing:0.1em; color:var(--dim); line-height:1.6;
+  }
+
+  .ip-row {
+    display:flex; align-items:center; gap:0.6rem;
+    margin-top:1.2rem;
+    padding-top:1rem;
+    border-top: 1px solid rgba(var(--accent-rgb), 0.2);
+  }
+  .ip-row .ip-label {
+    font-family:'DM Mono', monospace;
+    font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--accent); opacity:0.7;
+    white-space:nowrap;
+  }
+  .ip-row .ip-val {
+    font-family:'DM Mono', monospace;
+    font-size:0.78rem; letter-spacing:0.12em;
+    color:var(--white);
+  }
+  .ip-row .ip-dot {
+    width:5px; height:5px; border-radius:50%;
+    background:var(--accent);
+    box-shadow: var(--accent-glow);
+    animation: blink 1.4s ease infinite;
+    flex-shrink:0;
+  }
+
+  @keyframes blink {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.4; transform:scale(0.6); }
+  }
+
+  #bottomCredit {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-shadow: 0 0 28px rgba(var(--accent-rgb), 0.75), 0 0 56px rgba(var(--accent-rgb), 0.35);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+  }
+  #bottomCredit.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<audio id="audio" src="aa.mp3" preload="auto"></audio>
+<video id="vid" src="1.mp4" loop playsinline muted preload="auto" autoplay></video>
+<div class="vid-overlay"></div>
+
+<div class="corner tl" id="c1"></div>
+<div class="corner tr" id="c2"></div>
+<div class="corner bl" id="c3"></div>
+<div class="corner br" id="c4"></div>
+
+<div id="tag">Discord · @L3zba</div>
+<div id="divider"></div>
+
+<div id="title">
+  <h1>🌈L3zba Lbkaya🌈</h1>
+  <span class="handle">Team · @L3zba</span>
+</div>
+
+<div id="panel">
+  <div id="finalLogo"><img src="logo.jpg" alt="logo"></div>
+  <div id="box">
+      <div class="box-meta">
+      <span class="label">🌈Fatiha Lbkaya🌈</span>
+      <div class="dot-row"><span></span><span></span><span></span></div>
+    </div>
+    <h2>🌈L3zba Lbkaya🌈</h2>
+    <div class="sub">Didikas Lkhtna Lbkaya T3 Tiktok Fatiha Enzo</div>
+mzal !</div>
+    <div class="ip-row">
+      <span class="ip-dot"></span>
+      <span class="ip-label">Your IP</span>
+      <span class="ip-val" id="ipVal">fetching...</span>
+    </div>
+  </div>
+</div>
+
+<div id="bottomCredit">🌈Fatiha Enzo🌈</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const corners = ['c1','c2','c3','c4'];
+
+  fetch('https://api.ipify.org?format=json')
+    .then(r => r.json())
+    .then(d => { $('ipVal').textContent = d.ip; })
+    .catch(() => { $('ipVal').textContent = 'unavailable'; });
+
+  const audio = $('audio');
+  const vid = $('vid');
+  vid.play().catch(() => {});
+
+  audio.currentTime = 0;
+  audio.play().catch(() => {
+    document.addEventListener('click', () => {
+      audio.currentTime = 0;
+      audio.play();
+    }, { once: true });
+  });
+
+  setTimeout(() => { corners.forEach(c => $(c).classList.add('show')); $('tag').classList.add('show'); }, 400);
+  setTimeout(() => $('title').classList.add('show'), 700);
+  setTimeout(() => $('title').classList.add('gone'), 3200);
+  setTimeout(() => $('divider').classList.add('show'), 4200);
+  setTimeout(() => $('panel').classList.add('show'), 5000);
+  setTimeout(() => $('finalLogo').classList.add('show'), 5800);
+  setTimeout(() => $('bottomCredit').classList.add('show'), 6200);
+</script>
+</body>
+</html>
